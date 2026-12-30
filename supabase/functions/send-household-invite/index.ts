@@ -1,14 +1,15 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { denoEnv } from "../_shared/auth-deno.ts";
-import { corsHeaders as sharedCors, preflight } from "../_shared/auth.ts";
+import { appOrigins, corsHeaders as sharedCors, preflight } from "../_shared/auth.ts";
 import { escapeHtml } from "../_shared/html.ts";
 import { callerIsOwner } from "./owner.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_URL = Deno.env.get("APP_URL") ?? "https://app.revuitysys.com";
+// APP_URL may list several origins; invite links use the first.
+const APP_URL = appOrigins(denoEnv)[0] ?? "https://app.revuitysystems.com";
 
 serve(async (req) => {
   const corsHeaders = sharedCors(req, denoEnv);
