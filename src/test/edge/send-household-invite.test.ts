@@ -79,3 +79,12 @@ describe("send-household-invite index.ts", () => {
     expect(src).toContain("escapeHtml(acceptUrl)");
   });
 });
+
+describe("APP_URL lists several origins during the domain move", () => {
+  it("builds the invite link and desk CORS from the parsed list, not the raw value", () => {
+    const invite = readFileSync("supabase/functions/send-household-invite/index.ts", "utf8");
+    expect(invite).toContain('appOrigins(denoEnv)[0] ?? "https://app.revuitysystems.com"');
+    const desk = readFileSync("supabase/functions/_shared/desk-auth.ts", "utf8");
+    expect(desk).toContain("apps.includes(origin) ? origin : apps[0]");
+  });
+});

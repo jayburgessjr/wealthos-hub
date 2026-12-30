@@ -1,14 +1,15 @@
 // Auth and HTTP helpers for Desk edge functions (Deno only).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { appOrigins } from "./auth.ts";
 import { OWNER_DENIAL_MESSAGES, ownerEligibility } from "./desk/owner.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 
 export function corsHeaders(req: Request): Record<string, string> {
-  const allowed = env("APP_URL");
+  const apps = appOrigins(env);
   const origin = req.headers.get("origin") ?? "";
   // Desk functions are called only from the app. Never reflect an arbitrary origin; never use "*".
-  const allow = allowed && origin === allowed ? origin : allowed || "null";
+  const allow = apps.includes(origin) ? origin : apps[0] ?? "null";
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
